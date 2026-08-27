@@ -1,0 +1,180 @@
+<%- include('../partials/header') %>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top border-bottom border-secondary border-opacity-25">
+  <div class="container">
+    <a class="navbar-brand navbar-brand-custom" href="/admin/dashboard">
+      <i class="bi bi-speedometer2 me-1"></i> Admin Dashboard
+    </a>
+    <a href="/admin/dashboard" class="btn btn-outline-light btn-sm rounded-pill px-3">
+      <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+    </a>
+  </div>
+</nav>
+
+<div class="container py-4">
+  <!-- Celebration Title Header -->
+  <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between mb-4 gap-3">
+    <div>
+      <span class="badge bg-primary px-3 py-2 rounded-pill mb-2"><%= celebration.occasionType %></span>
+      <h2 class="fw-bold text-white mb-1"><%= celebration.title %></h2>
+      <p class="text-white-50 mb-0">Managing wishes and photo memories for <strong><%= celebration.celebrantName %></strong></p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="/celebration/<%= celebration.slug %>" class="btn btn-outline-light btn-sm rounded-pill px-3" target="_blank">
+        <i class="bi bi-eye me-1"></i> View Live Page
+      </a>
+      <button class="btn btn-primary-gradient btn-sm" data-bs-toggle="modal" data-bs-target="#adminPhotoModal">
+        <i class="bi bi-upload me-1"></i> Upload Admin Photo
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabs Navigation -->
+  <ul class="nav nav-pills custom-pills mb-4 gap-2" id="moderationTab" role="tablist">
+    <li class="nav-item">
+      <button class="nav-link active rounded-pill px-4" id="wishes-tab" data-bs-toggle="tab" data-bs-target="#wishes-panel">
+        <i class="bi bi-chat-heart-fill me-1"></i> Wishes (<%= wishes.length %>)
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link rounded-pill px-4" id="photos-tab" data-bs-toggle="tab" data-bs-target="#photos-panel">
+        <i class="bi bi-images me-1"></i> Photos (<%= photos.length %>)
+      </button>
+    </li>
+  </ul>
+
+  <!-- Tab Contents -->
+  <div class="tab-content">
+    
+    <!-- Wishes Panel -->
+    <div class="tab-pane fade show active" id="wishes-panel">
+      <% if (wishes.length === 0) { %>
+        <div class="custom-card text-center py-5">
+          <p class="text-muted mb-0">No wishes submitted yet for this celebration.</p>
+        </div>
+      <% } else { %>
+        <div class="row g-3">
+          <% wishes.forEach(wish => { %>
+            <div class="col-12 col-md-6 col-lg-4">
+              <div class="wish-card">
+                <div>
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h6 class="fw-bold mb-0 text-dark"><%= wish.senderName %></h6>
+                    <span class="wish-relationship"><%= wish.relationship %></span>
+                  </div>
+                  <p class="text-secondary small mb-3"><%= wish.message %></p>
+                </div>
+                <div>
+                  <div class="d-flex align-items-center justify-content-between border-top pt-2">
+                    <div>
+                      <% if (wish.isApproved) { %>
+                        <span class="badge bg-success-subtle text-success">Approved</span>
+                      <% } else { %>
+                        <span class="badge bg-warning-subtle text-warning">Hidden</span>
+                      <% } %>
+                    </div>
+                    <div class="d-flex gap-1">
+                      <form action="/admin/wish/toggle/<%= wish._id %>" method="POST" class="d-inline">
+                        <button type="submit" class="btn btn-sm <%= wish.isApproved ? 'btn-outline-warning' : 'btn-outline-success' %> py-1 px-2">
+                          <%= wish.isApproved ? 'Hide' : 'Approve' %>
+                        </button>
+                      </form>
+                      <form action="/admin/wish/delete/<%= wish._id %>" method="POST" class="d-inline" onsubmit="return confirm('Delete this wish?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Photos Panel -->
+    <div class="tab-pane fade" id="photos-panel">
+      <% if (photos.length === 0) { %>
+        <div class="custom-card text-center py-5">
+          <p class="text-muted mb-0">No photo memories uploaded yet.</p>
+        </div>
+      <% } else { %>
+        <div class="row g-3">
+          <% photos.forEach(photo => { %>
+            <div class="col-6 col-md-4 col-lg-3">
+              <div class="custom-card p-2 h-100 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="position-relative rounded-3 overflow-hidden mb-2" style="aspect-ratio: 4/3;">
+                    <img src="<%= photo.imageUrl %>" alt="" class="w-100 h-100 object-fit-cover">
+                    <% if (photo.isAdminUpload) { %>
+                      <span class="position-absolute top-0 start-0 m-2 badge bg-primary">Admin</span>
+                    <% } %>
+                  </div>
+                  <% if (photo.caption) { %>
+                    <p class="small text-dark fw-semibold mb-1 text-truncate"><%= photo.caption %></p>
+                  <% } %>
+                  <small class="text-muted d-block mb-2">By: <%= photo.uploadedBy %></small>
+                </div>
+                <div class="d-flex align-items-center justify-content-between border-top pt-2">
+                  <div>
+                    <% if (photo.isApproved) { %>
+                      <span class="badge bg-success-subtle text-success">Approved</span>
+                    <% } else { %>
+                      <span class="badge bg-warning-subtle text-warning">Hidden</span>
+                    <% } %>
+                  </div>
+                  <div class="d-flex gap-1">
+                    <form action="/admin/photo/toggle/<%= photo._id %>" method="POST" class="d-inline">
+                      <button type="submit" class="btn btn-sm <%= photo.isApproved ? 'btn-outline-warning' : 'btn-outline-success' %> py-1 px-2">
+                        <%= photo.isApproved ? 'Hide' : 'Approve' %>
+                      </button>
+                    </form>
+                    <form action="/admin/photo/delete/<%= photo._id %>" method="POST" class="d-inline" onsubmit="return confirm('Delete this photo?');">
+                      <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal: Admin Upload Photo -->
+<div class="modal fade" id="adminPhotoModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-upload text-primary me-2"></i> Upload Photo to Gallery</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="/admin/photo/admin-upload" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="celebrationId" value="<%= celebration._id %>">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Select Photo File *</label>
+            <input type="file" name="photo" class="form-control rounded-3" accept="image/*" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Photo Caption / Title</label>
+            <input type="text" name="caption" class="form-control rounded-3" placeholder="e.g., Birthday Cake Ceremony">
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary-gradient">Upload Now</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

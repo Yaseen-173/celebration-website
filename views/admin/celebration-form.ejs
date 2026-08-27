@@ -1,0 +1,106 @@
+<%- include('../partials/header') %>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top border-bottom border-secondary border-opacity-25">
+  <div class="container">
+    <a class="navbar-brand navbar-brand-custom" href="/admin/dashboard">
+      <i class="bi bi-speedometer2 me-1"></i> Admin Dashboard
+    </a>
+    <a href="/admin/dashboard" class="btn btn-outline-light btn-sm rounded-pill px-3">
+      <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+    </a>
+  </div>
+</nav>
+
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+      <div class="custom-card p-4 p-md-5">
+        <h3 class="fw-bold text-dark mb-4 border-bottom pb-3">
+          <i class="bi bi-balloon-fill text-primary me-2"></i>
+          <%= celebration ? 'Edit Celebration' : 'Create New Celebration' %>
+        </h3>
+
+        <form action="<%= celebration ? '/admin/celebration/edit/' + celebration._id : '/admin/celebration/new' %>" method="POST" enctype="multipart/form-data">
+          
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-8">
+              <label class="form-label fw-semibold">Celebration Title *</label>
+              <input type="text" name="title" class="form-control rounded-3" placeholder="e.g., Sister's 25th Birthday Bash" value="<%= celebration ? celebration.title : '' %>" required>
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label fw-semibold">Occasion Type *</label>
+              <select name="occasionType" class="form-select rounded-3" required>
+                <% occasions.forEach(occ => { %>
+                  <option value="<%= occ %>" <%= celebration && celebration.occasionType === occ ? 'selected' : '' %>><%= occ %></option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold">Celebrant / Host Name *</label>
+              <input type="text" name="celebrantName" class="form-control rounded-3" placeholder="e.g., Ananya" value="<%= celebration ? celebration.celebrantName : '' %>" required>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold">Event Date & Time *</label>
+              <% 
+                let formattedDate = '';
+                if (celebration && celebration.eventDate) {
+                  formattedDate = new Date(celebration.eventDate).toISOString().slice(0, 16);
+                }
+              %>
+              <input type="datetime-local" name="eventDate" class="form-control rounded-3" value="<%= formattedDate %>" required>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold">Venue / Location Details</label>
+              <input type="text" name="location" class="form-control rounded-3" placeholder="e.g., Grand Palace Hall / Virtual Zoom Party" value="<%= celebration ? celebration.location : '' %>">
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold"><i class="bi bi-whatsapp text-success me-1"></i> WhatsApp Number (With Country Code)</label>
+              <input type="text" name="whatsappNumber" class="form-control rounded-3" placeholder="e.g., 919876543210 (Digits only)" value="<%= celebration ? celebration.whatsappNumber : '' %>">
+              <small class="text-muted">Include country code without '+' (e.g., 91 for India, 1 for US)</small>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Description / Welcome Note</label>
+            <textarea name="description" class="form-control rounded-3" rows="4" placeholder="Share a sweet welcome message or event schedule details..."><%= celebration ? celebration.description : '' %></textarea>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Cover Banner Image</label>
+            <input type="file" name="coverImage" class="form-control rounded-3" accept="image/*">
+            <% if (celebration && celebration.coverImage) { %>
+              <div class="mt-2 text-muted small">Current Cover Image:</div>
+              <img src="<%= celebration.coverImage %>" alt="Cover" class="img-fluid rounded-3 mt-1 max-height-150 shadow-sm">
+            <% } %>
+          </div>
+
+          <div class="mb-4 p-3 bg-light rounded-3 border">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" name="isActive" value="true" id="isActiveCheck" <%= (!celebration || celebration.isActive) ? 'checked' : '' %>>
+              <label class="form-check-label fw-bold text-dark" for="isActiveCheck">
+                Set as Active Primary Celebration on Home Page
+              </label>
+            </div>
+            <small class="text-muted d-block mt-1">Activating this will automatically set other celebrations as inactive on the main home page.</small>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2">
+            <a href="/admin/dashboard" class="btn btn-light rounded-pill px-4">Cancel</a>
+            <button type="submit" class="btn btn-primary-gradient px-4">
+              <i class="bi bi-check-circle-fill me-1"></i> <%= celebration ? 'Save Changes' : 'Create Celebration' %>
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,20 @@
+{
+  "name": "celebration-website",
+  "version": "1.0.0",
+  "description": "Reusable full-stack celebration website built with Node.js, Express, MongoDB, EJS, and Bootstrap",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node seed.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "mongoose": "^8.4.1",
+    "multer": "^1.4.5-lts.1",
+    "slugify": "^1.6.6"
+  }
+}

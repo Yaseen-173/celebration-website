@@ -1,0 +1,284 @@
+/* ----------------------------------------------------
+   Celebration Hub - Custom Stylesheet
+   Modern, Vibrant, Glassmorphic & Mobile-First Design
+   ---------------------------------------------------- */
+
+:root {
+  --primary-color: #ff3b80;
+  --primary-hover: #e02868;
+  --secondary-color: #7928ca;
+  --accent-color: #ff0080;
+  --gold-accent: #ffb703;
+  --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #31103f 100%);
+  --card-bg: rgba(255, 255, 255, 0.95);
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --text-dark: #1e293b;
+  --text-muted: #64748b;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 15px 35px rgba(0, 0, 0, 0.15);
+}
+
+body {
+  font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-dark);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Navbar */
+.navbar-celebration {
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.8rem 1rem;
+}
+
+.navbar-brand-custom {
+  font-size: 1.4rem;
+  font-weight: 700;
+  background: linear-gradient(45deg, #ff3b80, #ffb703);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Hero Section */
+.hero-section {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  background: #0f172a;
+  color: #ffffff;
+  margin-top: 1.5rem;
+}
+
+.hero-cover-img {
+  width: 100%;
+  max-height: 380px;
+  object-fit: cover;
+  filter: brightness(0.65);
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0.4) 60%, transparent 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 2rem;
+}
+
+.occasion-badge {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border-radius: 50px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(255, 59, 128, 0.4);
+}
+
+/* Countdown Timer */
+.countdown-box {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  text-align: center;
+  min-width: 70px;
+}
+
+.countdown-num {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1;
+}
+
+.countdown-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.75);
+  margin-top: 4px;
+}
+
+/* Custom Cards */
+.custom-card {
+  background: var(--card-bg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-lg);
+  padding: 1.8rem;
+  margin-bottom: 2rem;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.custom-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+/* Wish Cards */
+.wish-card {
+  background: #ffffff;
+  border-radius: var(--radius-md);
+  border-left: 5px solid var(--primary-color);
+  padding: 1.25rem;
+  height: 100%;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.wish-relationship {
+  font-size: 0.75rem;
+  background: #f1f5f9;
+  color: #475569;
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+/* Photo Gallery Grid */
+.photo-card {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  background: #000;
+  aspect-ratio: 4 / 3;
+}
+
+.photo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.photo-card:hover img {
+  transform: scale(1.06);
+}
+
+.photo-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1rem;
+  color: #fff;
+}
+
+.photo-card:hover .photo-overlay {
+  opacity: 1;
+}
+
+/* Buttons */
+.btn-primary-gradient {
+  background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+  color: #ffffff;
+  border: none;
+  border-radius: 50px;
+  padding: 0.65rem 1.6rem;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(255, 59, 128, 0.35);
+  transition: all 0.25s ease;
+}
+
+.btn-primary-gradient:hover {
+  background: linear-gradient(45deg, var(--primary-hover), var(--secondary-color));
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(255, 59, 128, 0.5);
+}
+
+.btn-secondary-custom {
+  background: #ffffff;
+  color: var(--text-dark);
+  border: 1px solid #cbd5e1;
+  border-radius: 50px;
+  padding: 0.65rem 1.6rem;
+  font-weight: 600;
+  transition: all 0.25s ease;
+}
+
+.btn-secondary-custom:hover {
+  background: #f8fafc;
+  color: var(--primary-color);
+}
+
+/* Section Titles */
+.section-title {
+  font-weight: 800;
+  font-size: 1.8rem;
+  color: #ffffff;
+  position: relative;
+  display: inline-block;
+  margin-bottom: 1.5rem;
+}
+
+.section-title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 50px;
+  height: 4px;
+  background: var(--primary-color);
+  border-radius: 4px;
+}
+
+/* Admin Dashboard Table */
+.admin-table-container {
+  background: #ffffff;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.table th {
+  background: #f8fafc;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 0.5px;
+}
+
+/* Responsive Fixes */
+@media (max-width: 576px) {
+  .hero-overlay {
+    padding: 1.25rem;
+  }
+  
+  .hero-title {
+    font-size: 1.6rem;
+  }
+
+  .countdown-num {
+    font-size: 1.3rem;
+  }
+
+  .countdown-box {
+    padding: 0.6rem;
+    min-width: 55px;
+  }
+}

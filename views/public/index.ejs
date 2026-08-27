@@ -1,0 +1,306 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container py-3">
+  <!-- Toast / Submission Alerts -->
+  <% if (query.submitted === 'wish') { %>
+    <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+      <i class="bi bi-check-circle-fill me-2"></i> Your wish has been posted successfully! Thank you for celebrating with us.
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  <% } %>
+  <% if (query.submitted === 'photo') { %>
+    <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+      <i class="bi bi-camera-fill me-2"></i> Your photo memory has been uploaded!
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  <% } %>
+
+  <!-- Hero Section -->
+  <div class="hero-section mb-5">
+    <img src="<%= celebration.coverImage %>" alt="<%= celebration.title %>" class="hero-cover-img" onerror="this.src='https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1200&q=80'">
+    <div class="hero-overlay">
+      <div class="mb-2">
+        <span class="occasion-badge"><i class="bi bi-stars me-1"></i> <%= celebration.occasionType %></span>
+      </div>
+      <h1 class="display-4 fw-extrabold hero-title text-white mb-2"><%= celebration.title %></h1>
+      <p class="fs-5 text-white-50 mb-3">
+        Celebrating <strong class="text-white"><%= celebration.celebrantName %></strong>
+        <% if (celebration.location) { %>
+          <span class="ms-2"><i class="bi bi-geo-alt-fill text-danger me-1"></i> <%= celebration.location %></span>
+        <% } %>
+      </p>
+
+      <!-- Countdown Component -->
+      <div class="d-flex align-items-center gap-2 gap-md-3 flex-wrap mt-2" id="countdown" data-date="<%= celebration.eventDate.toISOString() %>">
+        <div class="countdown-box">
+          <div class="countdown-num" id="days">00</div>
+          <div class="countdown-label">Days</div>
+        </div>
+        <div class="countdown-box">
+          <div class="countdown-num" id="hours">00</div>
+          <div class="countdown-label">Hours</div>
+        </div>
+        <div class="countdown-box">
+          <div class="countdown-num" id="minutes">00</div>
+          <div class="countdown-label">Mins</div>
+        </div>
+        <div class="countdown-box">
+          <div class="countdown-num" id="seconds">00</div>
+          <div class="countdown-label">Secs</div>
+        </div>
+      </div>
+      <div id="celebration-message" class="fw-bold fs-5 text-warning mt-2"></div>
+    </div>
+  </div>
+
+  <!-- Description Card -->
+  <% if (celebration.description) { %>
+    <div class="custom-card mb-5">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="bg-primary bg-opacity-10 p-3 rounded-circle text-primary fs-3">
+          <i class="bi bi-quote"></i>
+        </div>
+        <div>
+          <h4 class="fw-bold mb-0">About This Celebration</h4>
+          <span class="text-muted"><%= new Date(celebration.eventDate).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %></span>
+        </div>
+      </div>
+      <p class="fs-5 text-secondary lead mb-0"><%= celebration.description %></p>
+    </div>
+  <% } %>
+
+  <!-- Action Callout Bar -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 p-4 rounded-4 bg-dark bg-opacity-50 border border-secondary border-opacity-25 mb-5">
+    <div>
+      <h4 class="text-white fw-bold mb-1">Make this day unforgettable!</h4>
+      <p class="text-white-50 mb-0">Leave a warm message, send a wish on WhatsApp, or share your favorite photo memory.</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <button class="btn btn-success rounded-pill px-3 font-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#whatsappWishModal">
+        <i class="bi bi-whatsapp me-1"></i> Wish on WhatsApp
+      </button>
+      <button class="btn btn-primary-gradient" data-bs-toggle="modal" data-bs-target="#sendWishModal">
+        <i class="bi bi-heart-fill me-1"></i> Send a Wish
+      </button>
+      <button class="btn btn-secondary-custom" data-bs-toggle="modal" data-bs-target="#uploadPhotoModal">
+        <i class="bi bi-camera-fill me-1"></i> Add Photo Memory
+      </button>
+    </div>
+  </div>
+
+  <!-- Photo Gallery Section -->
+  <section id="gallery" class="mb-5">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <h3 class="section-title">Photo Gallery</h3>
+      <button class="btn btn-outline-light btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#uploadPhotoModal">
+        <i class="bi bi-plus-lg me-1"></i> Upload Photo
+      </button>
+    </div>
+
+    <% if (photos.length === 0) { %>
+      <div class="custom-card text-center py-5">
+        <i class="bi bi-images display-4 text-muted mb-3 d-block"></i>
+        <h5 class="fw-bold text-dark">No photos uploaded yet</h5>
+        <p class="text-muted mb-3">Be the first to share a memorable photo for <%= celebration.celebrantName %>!</p>
+        <button class="btn btn-primary-gradient btn-sm" data-bs-toggle="modal" data-bs-target="#uploadPhotoModal">Upload Now</button>
+      </div>
+    <% } else { %>
+      <div class="row g-3">
+        <% photos.forEach(photo => { %>
+          <div class="col-6 col-md-4 col-lg-3">
+            <div class="photo-card" data-bs-toggle="modal" data-bs-target="#photoLightboxModal" data-caption="<%= photo.caption %>" data-uploader="<%= photo.uploadedBy %>">
+              <img src="<%= photo.imageUrl %>" alt="<%= photo.caption || 'Memory Photo' %>" loading="lazy">
+              <div class="photo-overlay">
+                <% if (photo.caption) { %>
+                  <p class="fw-semibold mb-1 small text-truncate"><%= photo.caption %></p>
+                <% } %>
+                <small class="text-white-50"><i class="bi bi-person me-1"></i> <%= photo.uploadedBy %></small>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+
+  <!-- Wishes Wall Section -->
+  <section id="wishes" class="mb-5">
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+      <h3 class="section-title mb-0">Wishes & Messages</h3>
+      <div class="d-flex gap-2">
+        <button class="btn btn-success btn-sm rounded-pill px-3 fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#whatsappWishModal">
+          <i class="bi bi-whatsapp me-1"></i> Wish on WhatsApp
+        </button>
+        <button class="btn btn-primary-gradient btn-sm" data-bs-toggle="modal" data-bs-target="#sendWishModal">
+          <i class="bi bi-chat-heart me-1"></i> Write a Wish
+        </button>
+      </div>
+    </div>
+
+    <% if (wishes.length === 0) { %>
+      <div class="custom-card text-center py-5">
+        <i class="bi bi-chat-left-heart display-4 text-muted mb-3 d-block"></i>
+        <h5 class="fw-bold text-dark">No wishes posted yet</h5>
+        <p class="text-muted mb-3">Send your greetings and warm wishes to <%= celebration.celebrantName %>!</p>
+        <div class="d-flex justify-content-center gap-2">
+          <button class="btn btn-success btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#whatsappWishModal">
+            <i class="bi bi-whatsapp me-1"></i> Wish on WhatsApp
+          </button>
+          <button class="btn btn-primary-gradient btn-sm" data-bs-toggle="modal" data-bs-target="#sendWishModal">Send First Wish</button>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="row g-3">
+        <% wishes.forEach(wish => { %>
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="wish-card">
+              <div class="mb-3">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <h6 class="fw-bold mb-0 text-dark"><%= wish.senderName %></h6>
+                  <span class="wish-relationship"><%= wish.relationship %></span>
+                </div>
+                <p class="text-secondary mb-0"><%= wish.message %></p>
+              </div>
+              <div class="text-muted small border-top pt-2 d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-heart-fill text-danger me-1"></i> Wish</span>
+                <span><%= new Date(wish.createdAt).toLocaleDateString() %></span>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+</div>
+
+<!-- Modal: Send Wish via WhatsApp -->
+<div class="modal fade" id="whatsappWishModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold text-success"><i class="bi bi-whatsapp me-2"></i> Send Wish via WhatsApp</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="/wish" method="POST" 
+            data-whatsapp-number="<%= celebration.whatsappNumber || '919876543210' %>"
+            data-celebrant-name="<%= celebration.celebrantName %>"
+            data-occasion-type="<%= celebration.occasionType %>"
+            onsubmit="return sendWhatsAppWish(event, this);">
+        <input type="hidden" name="celebrationId" value="<%= celebration._id %>">
+        <div class="modal-body">
+          <p class="text-muted small mb-3">
+            Send your personal wish directly to <strong><%= celebration.celebrantName %></strong> on WhatsApp!
+          </p>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Your Name *</label>
+            <input type="text" name="visitorName" class="form-control rounded-3" placeholder="e.g., Alex Johnson" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Your Wish / Message *</label>
+            <textarea name="wishMessage" class="form-control rounded-3" rows="4" placeholder="e.g., Wishing you a very Happy Birthday! Hope you have a wonderful year ahead!" required></textarea>
+          </div>
+          <div class="form-check form-switch p-3 bg-light rounded-3 border">
+            <input class="form-check-input ms-0 me-2" type="checkbox" id="saveToWallCheck" name="saveToWall" value="true" checked>
+            <label class="form-check-label fw-semibold text-dark" for="saveToWallCheck">
+              Also post this wish to the public Wishes Wall
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-success rounded-pill px-4 fw-semibold shadow-sm">
+            <i class="bi bi-whatsapp me-1"></i> Send on WhatsApp
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Send Wish (Wall) -->
+<div class="modal fade" id="sendWishModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-heart-fill text-danger me-2"></i> Send Your Wish</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="/wish" method="POST">
+        <input type="hidden" name="celebrationId" value="<%= celebration._id %>">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Your Name *</label>
+            <input type="text" name="senderName" class="form-control rounded-3" placeholder="e.g., Alex Johnson" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Your Relationship</label>
+            <input type="text" name="relationship" class="form-control rounded-3" placeholder="e.g., Sister, Cousin, Best Friend">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Your Warm Message *</label>
+            <textarea name="message" class="form-control rounded-3" rows="4" placeholder="Write your sweet message or blessing here..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary-gradient">Post Wish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Upload Photo -->
+<div class="modal fade" id="uploadPhotoModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-camera-fill text-primary me-2"></i> Share a Photo Memory</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="/upload-photo" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="celebrationId" value="<%= celebration._id %>">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Select Image *</label>
+            <input type="file" name="photo" id="photoInput" class="form-control rounded-3" accept="image/*" required>
+            <div class="mt-2 text-center">
+              <img id="imagePreview" src="" alt="Preview" class="img-fluid rounded-3 d-none max-height-200 shadow-sm">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Your Name</label>
+            <input type="text" name="uploadedBy" class="form-control rounded-3" placeholder="e.g., Sam">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Caption / Memory Note</label>
+            <input type="text" name="caption" class="form-control rounded-3" placeholder="e.g., Unforgettable moments back in 2024">
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary-gradient">Upload Photo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Lightbox View Photo -->
+<div class="modal fade" id="photoLightboxModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content bg-dark border-0 rounded-4 overflow-hidden">
+      <div class="modal-body p-0 position-relative text-center">
+        <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3 z-3" data-bs-dismiss="modal"></button>
+        <img id="lightboxImage" src="" alt="Full View" class="img-fluid w-100 max-height-500 object-fit-contain bg-black">
+        <div class="p-3 text-white bg-dark">
+          <p id="lightboxCaption" class="fw-semibold mb-1"></p>
+          <small id="lightboxUploader" class="text-white-50"></small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
